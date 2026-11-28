@@ -110,6 +110,7 @@ interface Bootstrap {
   userRole: string | null
   session: { session: { scope: string } } | null
   primaryAdminUrl?: string
+  portalHomeUrl?: string
 }
 
 async function getBootstrapData(): Promise<Bootstrap> {
@@ -291,5 +292,22 @@ describe('a help center domain that is the primary domain', () => {
     expect(data.sectionHome).toBeNull()
     expect(data.sectionLinks).toBeUndefined()
     expect('primaryAdminUrl' in data).toBe(false)
+  })
+})
+
+// Fork (hmseeb/quackback): PORTAL_HOME_URL rides on the root document, read once, not fetched on every navigation.
+describe('the portal home URL (fork: PORTAL_HOME_URL)', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('is sent when it is an http(s) address', async () => {
+    vi.stubEnv('PORTAL_HOME_URL', 'https://www.outlo.io/')
+    expect((await getBootstrapData()).portalHomeUrl).toBe('https://www.outlo.io/')
+  })
+
+  it('is absent when unset or not an http(s) address, so every other document is unchanged', async () => {
+    vi.stubEnv('PORTAL_HOME_URL', '')
+    expect('portalHomeUrl' in (await getBootstrapData())).toBe(false)
+    vi.stubEnv('PORTAL_HOME_URL', 'javascript:alert(1)')
+    expect('portalHomeUrl' in (await getBootstrapData())).toBe(false)
   })
 })

@@ -51,6 +51,8 @@ afterEach(() => {
   counts.bell = 0
   counts.themeMenu = 0
   headerProps = {}
+  rootContext = rootAnswer
+  startAt = '/?sort=top'
 })
 
 // The root beforeLoad keeps one answer between navigations (its route-context
@@ -81,12 +83,14 @@ let headerProps: {
   headerName?: string | null
   wideLogo?: string | null
   wideLogoDark?: string | null
-  homeUrl?: string | null
 } = {}
+// Fork: the root answer with PORTAL_HOME_URL (portalHomeUrl), and where the router starts.
+let rootContext: typeof rootAnswer & { portalHomeUrl?: string } = rootAnswer
+let startAt = '/?sort=top'
 
 function buildRouter() {
   const rootRoute = createRootRouteWithContext<object>()({
-    beforeLoad: () => rootAnswer,
+    beforeLoad: () => rootContext,
     component: () => (
       <>
         <Profiler id="header" onRender={() => headerCommits++}>
@@ -109,7 +113,7 @@ function buildRouter() {
   })
   return createRouter({
     routeTree: rootRoute.addChildren([home, roadmap]),
-    history: createMemoryHistory({ initialEntries: ['/?sort=top'] }),
+    history: createMemoryHistory({ initialEntries: [startAt] }),
     context: {},
   })
 }
@@ -142,11 +146,19 @@ describe('PortalHeader logo link (fork: PORTAL_HOME_URL)', () => {
     expect(logo(container).getAttribute('href')).toBe('/')
   })
 
-  it('goes to the home URL, in the same tab, when one is set', async () => {
-    headerProps = { homeUrl: 'https://www.outlo.io/' }
+  it('goes to the home URL from the root document, in the same tab, when one is set', async () => {
+    rootContext = { ...rootAnswer, portalHomeUrl: 'https://www.outlo.io/' }
     const { container } = await mount()
     expect(logo(container).getAttribute('href')).toBe('https://www.outlo.io/')
     expect(logo(container).getAttribute('target')).toBeNull()
+    expect(logo(container).getAttribute('data-qb-edit')).toBe('logo')
+  })
+
+  it("stays on the board in the admin's Customise preview, so a click there never leaves the preview", async () => {
+    rootContext = { ...rootAnswer, portalHomeUrl: 'https://www.outlo.io/' }
+    startAt = '/?preview=1'
+    const { container } = await mount()
+    expect(logo(container).getAttribute('href')).toMatch(/^\/(\?|$)/)
   })
 })
 

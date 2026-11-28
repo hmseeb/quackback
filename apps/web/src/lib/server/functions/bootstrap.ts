@@ -27,6 +27,7 @@ import { shouldRunWorkers } from '@/lib/server/process-role'
 import { getCurrentWorkspace } from '@/lib/server/workspaces/workspace-context'
 import { analyticsWorkspaceKey } from '@/lib/shared/analytics-identity'
 import type { SectionLinks } from '@/lib/shared/section-links'
+import { portalHomeField } from '@/lib/shared/portal-home-url'
 import type { SectionDomainMap } from '@/lib/shared/section-domains'
 
 const log = logger.child({ component: 'bootstrap' })
@@ -66,6 +67,8 @@ export interface BootstrapData {
    * everywhere else, so no other document changes.
    */
   primaryAdminUrl?: string
+  /** Fork (hmseeb/quackback): where the portal's logo goes, from PORTAL_HOME_URL. Absent when unset: the board. */
+  portalHomeUrl?: string
   themeCookie: Theme
   /** OS color-scheme preference from the `Sec-CH-Prefers-Color-Scheme` client
    *  hint, used by the root document to resolve a `system` theme during SSR.
@@ -443,6 +446,7 @@ const getBootstrapDataInternal = createServerOnlyFn(async (): Promise<BootstrapD
     },
     userRole,
     ...(primaryAdminUrl ? { primaryAdminUrl } : {}),
+    ...portalHomeField(process.env.PORTAL_HOME_URL),
     themeCookie,
     prefersColorScheme,
     managedFieldPaths: settings?.managedFieldPaths ?? [],

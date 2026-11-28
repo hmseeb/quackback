@@ -13,3 +13,9 @@ export function parsePortalHomeUrl(raw: string | undefined | null): string | nul
     return null
   }
 }
+
+/** The bootstrap's field: `{ portalHomeUrl }` when set, else nothing, so other installs' documents are unchanged. */
+export function portalHomeField(raw: string | undefined | null): { portalHomeUrl?: string } {
+  const url = parsePortalHomeUrl(raw)
+  return url ? { portalHomeUrl: url } : {}
+}
