@@ -16,6 +16,7 @@ import { PortalPermissionsProvider } from '@/lib/client/hooks/use-portal-permiss
 import { isTeamMember } from '@/lib/shared/roles'
 import type { PermissionKey } from '@/lib/shared/permissions'
 import { PortalHeader } from '@/components/public/portal-header'
+import { getPortalHomeUrlFn } from '@/lib/server/functions/portal-home'
 import { portalWideLogoDarkUrl, portalWideLogoUrl } from '@/lib/shared/portal-wide-logo'
 import { AuthPopoverProvider } from '@/components/auth/auth-popover-context'
 import { AuthDialog } from '@/components/auth/auth-dialog'
@@ -127,6 +128,7 @@ export const Route = createFileRoute('/_portal')({
       return promise
     }
     const accessResultPromise = evaluateMyPortalAccessFn()
+    const homeUrlPromise = markHandled(getPortalHomeUrlFn())
     const avatarPromise = markHandled(
       session?.user
         ? fetchUserAvatar({
@@ -260,6 +262,7 @@ export const Route = createFileRoute('/_portal')({
     })
 
     const { locale, messages } = await portalIntlPromise
+    const homeUrl = await homeUrlPromise
 
     return {
       // The full redacted settings copy (`org`) and `session` used to ride here
@@ -283,6 +286,7 @@ export const Route = createFileRoute('/_portal')({
       messages,
       prompt,
       permissionKeys,
+      homeUrl,
       gate: null,
     }
   },
@@ -408,6 +412,7 @@ function PortalLayout() {
     messages,
     prompt,
     permissionKeys,
+    homeUrl,
   } = loaderData
 
   return (
@@ -442,6 +447,7 @@ function PortalLayout() {
                 orgLogo={brandingData?.logoUrl ?? null}
                 wideLogo={portalWideLogoUrl(brandingData)}
                 wideLogoDark={portalWideLogoDarkUrl(brandingData)}
+                homeUrl={homeUrl}
                 userRole={userRole}
                 initialUserData={initialUserData}
                 // The toggle is inert under a forced theme, and the preview

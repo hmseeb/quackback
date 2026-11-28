@@ -81,6 +81,7 @@ let headerProps: {
   headerName?: string | null
   wideLogo?: string | null
   wideLogoDark?: string | null
+  homeUrl?: string | null
 } = {}
 
 function buildRouter() {
@@ -132,6 +133,22 @@ async function mount() {
 const accountMenu = () => screen.getByRole('button', { name: 'Open account menu' })
 const activeTabs = (container: HTMLElement) =>
   [...container.querySelectorAll('.portal-nav__item--active')].map((a) => a.getAttribute('href'))
+
+describe('PortalHeader logo link (fork: PORTAL_HOME_URL)', () => {
+  const logo = (container: HTMLElement) => container.querySelector('a.portal-header__logo')!
+
+  it('goes to the board without a home URL', async () => {
+    const { container } = await mount()
+    expect(logo(container).getAttribute('href')).toBe('/')
+  })
+
+  it('goes to the home URL, in the same tab, when one is set', async () => {
+    headerProps = { homeUrl: 'https://www.outlo.io/' }
+    const { container } = await mount()
+    expect(logo(container).getAttribute('href')).toBe('https://www.outlo.io/')
+    expect(logo(container).getAttribute('target')).toBeNull()
+  })
+})
 
 describe('PortalHeader renders', () => {
   it('renders nothing for a search-only navigation', async () => {

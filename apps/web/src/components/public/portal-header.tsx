@@ -63,6 +63,8 @@ interface PortalHeaderProps {
   wideLogo?: string | null
   /** The wide logo's dark mode version, shown in its place where the portal is dark. */
   wideLogoDark?: string | null
+  /** Fork: where the logo goes (PORTAL_HOME_URL). Unset, the board. */
+  homeUrl?: string | null
   /** User's role in the organization (passed from server) */
   userRole?: Role | null
   /** Initial user data for SSR (store values override these after hydration) */
@@ -81,6 +83,7 @@ export function PortalHeader({
   orgLogo,
   wideLogo,
   wideLogoDark,
+  homeUrl,
   userRole,
   initialUserData,
   showThemeToggle = true,
@@ -333,6 +336,38 @@ export function PortalHeader({
     </div>
   )
 
+  const logoContent = (
+    <>
+      {shownWide ? (
+        // A wordmark carries the name, so it stands alone, on phones too.
+        <WideLogo
+          src={shownWide}
+          darkSrc={shownWideDark}
+          alt={orgName}
+          className={WIDE_LOGO_CLASS}
+        />
+      ) : shownLogo ? (
+        <img
+          src={shownLogo}
+          alt={orgName}
+          className="h-8 w-8 [border-radius:calc(var(--radius)*0.6)]"
+        />
+      ) : (
+        <div className="h-8 w-8 [border-radius:calc(var(--radius)*0.6)] bg-primary flex items-center justify-center text-primary-foreground font-semibold">
+          {nameInitial(orgName)}
+        </div>
+      )}
+      {!shownWide && (
+        <span
+          title={orgName}
+          className="portal-header__name font-heading font-semibold hidden sm:block max-w-[18ch] truncate text-[var(--header-foreground)]"
+        >
+          {orgName}
+        </span>
+      )}
+    </>
+  )
+
   // One row: the logo, the tabs beside it, the account controls at the end.
   // On a phone the tabs take a row of their own below, scrolling sideways.
   return (
@@ -344,39 +379,24 @@ export function PortalHeader({
     >
       <div className="max-w-6xl mx-auto w-full px-4 sm:px-6">
         <div data-header-row="" className="flex flex-wrap items-center gap-x-4 md:flex-nowrap">
-          <Link
-            to="/"
-            data-qb-edit="logo"
-            className="portal-header__logo flex h-12 shrink-0 items-center gap-2"
-          >
-            {shownWide ? (
-              // A wordmark carries the name, so it stands alone, on phones too.
-              <WideLogo
-                src={shownWide}
-                darkSrc={shownWideDark}
-                alt={orgName}
-                className={WIDE_LOGO_CLASS}
-              />
-            ) : shownLogo ? (
-              <img
-                src={shownLogo}
-                alt={orgName}
-                className="h-8 w-8 [border-radius:calc(var(--radius)*0.6)]"
-              />
-            ) : (
-              <div className="h-8 w-8 [border-radius:calc(var(--radius)*0.6)] bg-primary flex items-center justify-center text-primary-foreground font-semibold">
-                {nameInitial(orgName)}
-              </div>
-            )}
-            {!shownWide && (
-              <span
-                title={orgName}
-                className="portal-header__name font-heading font-semibold hidden sm:block max-w-[18ch] truncate text-[var(--header-foreground)]"
-              >
-                {orgName}
-              </span>
-            )}
-          </Link>
+          {/* Fork (PORTAL_HOME_URL): the logo can go to the company's own site instead of the board. */}
+          {homeUrl ? (
+            <a
+              href={homeUrl}
+              data-qb-edit="logo"
+              className="portal-header__logo flex h-12 shrink-0 items-center gap-2"
+            >
+              {logoContent}
+            </a>
+          ) : (
+            <Link
+              to="/"
+              data-qb-edit="logo"
+              className="portal-header__logo flex h-12 shrink-0 items-center gap-2"
+            >
+              {logoContent}
+            </Link>
+          )}
           <div className="order-last -mx-1 mt-1 basis-full overflow-x-auto px-1 scrollbar-none md:order-none md:mt-0 md:min-w-0 md:flex-1 md:basis-auto">
             <Navigation
               navItems={navItems}
